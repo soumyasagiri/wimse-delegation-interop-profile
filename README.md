@@ -10,14 +10,6 @@ Working draft, conformance test matrix, and executable fixtures for **`draft-eze
 
 ---
 
-### Companion Preprint
-
-For the conceptual rationale, design principles, and gap analysis behind the frozen `draft-01` baseline, see:
-
-* **Ezell, T. (2026).** *Why Agentic Governance Fails at the Seam: Conceptual Rationale and Remaining Gaps in `draft-ezell-wimse-delegation-interop-profile-01`.* Zenodo. [![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25639373.svg)](https://doi.org/10.5281/zenodo.25639373)
-
----
-
 ## Overview
 
 Autonomous and semi-autonomous agent workflows increasingly delegate across multiple execution runtimes, Model Context Protocol (MCP) tool servers, Agent-to-Agent (A2A) endpoints, and trust boundaries. `draft-ezell-wimse-delegation-interop-profile` defines a deterministic HTTP and JSON interoperability profile over WIMSE workload identities and OAuth 2.0 / DPoP (`RFC 9449`) mechanisms, covering:
@@ -86,6 +78,9 @@ Free, browser-based companion utilities for `draft-ezell-wimse-delegation-intero
 ---
 
 For POS-04, POS-06, NEG-12 and NEG-12a, pair the envelope with the [signed status inputs and event sequence](conformance/controls/status-freshness/README.md). The aggregate fixture clock alone cannot establish status freshness. Companion controls cover supersession, restart, transfer and suspension expiry.
+
+## Companion Preprint
+For the architectural rationale and gap analysis behind this repository, see *Why Agentic Governance Fails at the Seam* (DOI: [10.5281/zenodo.25639373](https://doi.org/10.5281/zenodo.25639373)).
 
 ## Related Implementations & Interoperability Trials
 
