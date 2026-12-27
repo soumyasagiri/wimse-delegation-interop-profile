@@ -1,5 +1,9 @@
 # Interoperability Profile for Cross-Runtime Agentic Delegation and Execution Provenance
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25639373.svg)](https://doi.org/10.5281/zenodo.25639373)
+[![ORCID](https://img.shields.io/badge/ORCID-0009--0006--4109--4033-A6CE39?logo=orcid&logoColor=white)](https://orcid.org/0009-0006-4109-4033)
+
+
 Working draft, conformance test matrix, and executable fixtures for **`draft-ezell-wimse-delegation-interop-profile`** (IETF WIMSE Working Group).
 
 > **Note on Canonical Status:** This repository is the collaborative working workspace for the Internet-Draft. Official versioned submissions and working group milestones are tracked on the [IETF Datatracker](https://datatracker.ietf.org/doc/draft-ezell-wimse-delegation-interop-profile/).
