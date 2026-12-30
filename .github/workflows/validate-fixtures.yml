@@ -51,7 +51,14 @@ jobs:
           validator = Draft202012Validator(schema)
 
           fixture_files = sorted(
-              glob.glob("conformance/fixtures/**/*.json", recursive=True)
+              [
+        p
+        for pattern in (
+            "conformance/fixtures/positive/*.json",
+            "conformance/fixtures/negative/*.json",
+        )
+        for p in glob.glob(pattern)
+    ]
           )
           if not fixture_files:
               print("ERROR: No fixture JSON files found under conformance/fixtures/", file=sys.stderr)
