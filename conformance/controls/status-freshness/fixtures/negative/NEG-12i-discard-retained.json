@@ -1,5 +1,5 @@
 {
-  "id": "NEG-12b",
+  "id": "NEG-12i",
   "title": "A still held, B discarded, ordering retained",
   "section_ref": "Sections 3.5 and 5.2",
   "binding": "mcp-http",
@@ -94,5 +94,6 @@
     "downstream_invocations": 0,
     "www_authenticate_contains": null,
     "disclose_revoked_hop": false
-  }
+  },
+  "schema_version": "1.0"
 }
