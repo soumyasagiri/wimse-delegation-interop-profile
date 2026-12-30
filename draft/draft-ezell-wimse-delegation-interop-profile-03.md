@@ -1090,7 +1090,6 @@ zero-arrival assertions on denied requests, the harness MUST identify
 
 | ID | Condition | Outcome | Reason | Code |
 | :--- | :--- | :--- | :--- | :--- |
-
 | `NEG-01` | Scope widen or dupe | DENY | `scope_widened` | 403 |
 | `NEG-02` | Broken `par_hash` | DENY | `invalid_parent_hash` | 403 |
 | `NEG-03` | Depth limit / missing | DENY | `depth_exceeded` | 403 |
