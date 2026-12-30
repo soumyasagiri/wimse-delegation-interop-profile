@@ -335,9 +335,11 @@ Section 5).
 
 A PEP MUST reject expired grants (`exp` past current time within configured skew) with HTTP 401 Unauthorized.
 
-For each referenced status list the PEP MUST validate the signature, required claims, list URI binding and key authority under the current trust policy. These rules apply the status check in Section 6.5 of [I-D.asor-wimse-agent-delegation-chain] to the profile.
+For each referenced status list the PEP MUST validate the signature, required claims, list URI binding and key authority under the current trust policy. These rules apply the status check in Section 6.5 of {{I-D.asor-wimse-agent-delegation-chain}} to the profile.
 
-* A PEP MUST enforce every applicable deadline. It MUST have a list `exp` or a configured `max_status_age`, or both. It MUST exclude a list whose `iat` exceeds `now` plus the stated clock tolerance. Tolerance never extends a deadline. It MUST require `now < exp` when present and `0 <= now - iat < max_status_age` when configured, using the list's `iat`. For a cached answer it MUST also require `now < resolved_at + ttl`, using a configured finite reuse interval when `ttl` is absent. Without either reuse bound it MUST NOT reuse that copy. An answer is cached for every check except the one for which it was retrieved. Only successful retrieval advances `resolved_at`. A cache read, transfer, restart or failed refresh does not. Retrieving the same token cannot extend its `exp` or its issuance-age limit.
+* For each list, the PEP MUST apply the time limits in Section 3.5.
+  Apply the ordering rule below even when a list within the
+  future-clock tolerance fails a time limit for use.
 * For the same trusted Status Issuer and list URI, a later `iat` within the allowed future-clock tolerance supersedes an earlier one once signature, required claims, URI binding and key authority have been validated. The PEP MUST apply this ordering even if the newer list has expired or lacks the requested index. Expiry or eviction MUST NOT reinstate the earlier list. Key rotation alone does not change the Status Issuer. Equal `iat` values and retrieval order do not establish precedence. If usable entries disagree and no trusted rule orders them, status is unknown.
 * While relying on a list the PEP MUST retain the Status Issuer, URI and `iat` of each discarded token that counts for ordering. A pre-restart or transferred cached token MUST be excluded unless accompanied by the complete record for that scope as of restart or transfer, including an explicit empty record when nothing was discarded. This applies on first use of a transferred token, too.
 * If no usable candidate remains, the PEP MUST attempt retrieval from a trusted URI within the decision deadline. A previous attempt for that URI in this check counts. A prohibited or unavailable path counts as failure. A successful response MUST be evaluated under the same rules.
@@ -915,39 +917,40 @@ algs="...", error="invalid_token"` {{RFC9449}} {{RFC9728}}, record
 `outcome_class = policy` and `reason_code = revoked`, and MUST NOT
 disclose which hop in the chain was revoked.
 
-To align with Section 6.5 of
-{{I-D.asor-wimse-agent-delegation-chain}}, revocation status
-freshness MUST follow these rules:
+For each status list in Section 2.3, `now` is the decision time
+(`current_time`). The PEP MUST apply all of the following checks:
 
-* **Age Calculation:** `max_status_age` MUST be anchored to the
-  status list's `iat` timestamp. Define
-  `age = max(0, current_time - iat)`, clamping any tolerated future
-  `iat` (where `iat <= current_time + clock_skew_secs`) to `0`.
+* **Issuance.** Exclude a list with a missing `iat` or an `iat`
+  later than `now` plus the configured status clock tolerance
+  from both ordering and use. A list within that tolerance can
+  supersede an older list under Section 2.3 even before it is
+  usable. Clock tolerance MUST NOT extend a list's deadlines.
 
-* **Half-Open Interval:** A status assertion is strictly fresh only
-  when `age < max_status_age` (interval `[0, max_status_age)`). When
-  `age == max_status_age` (e.g., `300` against `max_status_age =
-  300`), the status assertion MUST be treated as stale/unusable.
+* **Expiry and age.** The list MUST have a signed `exp` or the
+  PEP MUST have a configured `max_status_age`, or both. For use,
+  require `now < exp` when `exp` is present. When an age limit
+  is configured, require `0 <= now - iat < max_status_age` using
+  the list's signed `iat`. Do not clamp a negative age to zero.
+  Both tests apply when both limits exist. With only `exp`,
+  an `iat` within the future-clock tolerance passes the issuance
+  check even if it is later than `now`.
 
-* **Both Limits Apply (`exp` and `max_status_age`):** When `exp` is
-  present on the status list, **both**
-  `current_time < exp + clock_skew_secs` and `age < max_status_age`
-  MUST hold. An `exp` value in the future MUST NOT extend freshness
-  beyond `max_status_age`.
+* **Cache reuse.** An answer is cached for every check except
+  the one for which it was retrieved. For reuse, also require
+  `now < resolved_at + ttl`. If `ttl` is absent, use a configured
+  finite reuse interval. Without either bound the PEP MUST NOT
+  reuse that copy. Only successful retrieval advances
+  `resolved_at`. A cache read, transfer, restart or failed refresh
+  does not. Retrieving the same token cannot extend its signed
+  expiry or age limit.
 
-* **Future `iat`, Missing, and Malformed Status Data:** If
-  `iat > current_time + clock_skew_secs`, if `iat` is missing, or if
-  the status artifact is malformed or contains conflicting/unmapped
-  status values, the PEP MUST fail closed with HTTP 503 Service
-  Unavailable (`outcome_class = availability`,
-  `reason_code = status_unknown`).
-
-* **Reason-Code Precedence (Stale Cache + Unreachable Endpoint):**
-  When a cached status assertion is stale (`age >= max_status_age` or
-  expired) **and** the refresh endpoint is unreachable,
-  **`revocation_unreachable` takes precedence** over
-  `revocation_stale` (HTTP 503 Service Unavailable,
-  `outcome_class = availability`).
+An unusable list alone does not determine the response. Apply
+Section 2.3 for ordering, retrieval and the final status decision.
+For example, absent a higher-priority condition, a stale list
+with no usable replacement yields `revocation_stale` if the
+resolver was reached, and `revocation_unreachable` if a required
+lookup timed out. A malformed list alone with no usable
+replacement yields `status_unknown`.
 
 ## Deterministic Error Mapping and Precedence
 
@@ -1044,11 +1047,12 @@ Implementations SHOULD pass valid baseline flows:
   receipt when `sub`, `cnf.jkt`, **original `jti`**, `action_id`,
   `request_id`, and `op_fingerprint` all match.
 
-* **POS-04**: Cached status resolution strictly within
-  `[0, max_status_age)` (e.g., `299s` for `max_status_age = 300`,
-  anchored to status list `iat`) and
-  `current_time < exp + clock_skew_secs` succeeds without triggering
-  stale-status fail-closed handling. Tests an otherwise usable list issued 299 seconds ago and retrieved 279 seconds ago with `max_status_age = 300`. POS-06 checks coincident clocks at 299 seconds. The companion cache-transfer control uses an established first use, a trusted resolver's original retrieval time and a complete record of no discarded lists.
+* **POS-04**: An otherwise usable cached list was issued 299
+  seconds ago and retrieved 279 seconds ago. With `max_status_age`
+  set to 300 seconds and both the signed expiry and cache reuse
+  deadline still in the future, the list passes the time checks.
+  At a signed age of 300 seconds it fails even if the cache is
+  only 280 seconds old.
 
 * **POS-05**: Token with `iat == current_time + clock_skew_secs` (and
   `nbf == current_time + clock_skew_secs` when present) is accepted
@@ -1108,7 +1112,7 @@ zero-arrival assertions on denied requests, the harness MUST identify
 | `NEG-10d` | Changed fingerprint | DENY | `action_conflict` | 409 |
 | `NEG-10e` | Confirmed `ABORTED` | DENY | `reauth_required` | 403 |
 | `NEG-11` | Revoked token in chain | DENY | `revoked` | 401 |
-| `NEG-12a` | Stale / malformed list | FAIL | `revocation_stale` | 503 |
+| `NEG-12a` | Stale, lookup completed, no replacement | FAIL | `revocation_stale` | 503 |
 | `NEG-12b` | Stale + unreachable | FAIL | `revocation_unreachable` | 503 |
 | `NEG-13` | Unenforceable rule | FAIL | `unenforceable_constraint` | 503 |
 | `NEG-14` | Non-WIMSE ({{app-asin-hhc}}) | INFO | `n/a` | n/a |
