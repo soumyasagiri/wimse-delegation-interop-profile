@@ -1342,5 +1342,7 @@ settlement, ASIN-HHC ledger seq 807) against
 The author wishes to thank Iman Schrock, Songbo Bu, J S He, Jiahui
 Miao, Marc Miro i Rierola, Rafael Asor, Abisheak P, Yunpeng,
 Ravindra Annam, Elena Tanase, Pavan Kumar Dubasi, Dick Brooks, and
-Dennis Christie (ASIN-HHC) for their reviews, worked examples, and
-technical contributions.
+Dennis Christie (ASIN-HHC), JABB Consulting Oy Ab (Polkulab), and
+Ella (AI assistant, JABB Consulting) for their reviews, worked examples,
+Nordic corporate signing-authority sample structures, and technical
+contributions.
