@@ -8,6 +8,17 @@ from replay import ROOT, HERE, require
 def load(p):
     return json.loads(p.read_bytes())
 
+def check_plan(rows, companions):
+    required = {
+        'AGE299', 'AGE300', 'AGE301', 'SAME299', 'C02', 'C03', 'R00',
+        'R01', 'R02', 'R03', 'R04+', 'R04-', 'S299', 'S300',
+    }
+    require(set(rows) == required, 'status plan differs from the fourteen cases')
+    paths = [case['fixture'] for case in rows.values()]
+    require(len(paths) == len(set(paths)) and set(paths) == companions,
+            'expected one distinct companion per status case')
+
+
 def main():
     cases=load(HERE/'inputs.json')
     oracle=load(HERE/'expected.json')
@@ -15,18 +26,26 @@ def main():
     Draft202012Validator.check_schema(schema)
     validator=Draft202012Validator(schema)
     all_ids=set()
-    for files in [ROOT/'fixtures', HERE/'fixtures']:
-        for path in sorted(files.rglob('*.json')):
+    # The authority, mapping and interop examples have their own formats.
+    verified = {}
+    roots = [ROOT/'fixtures'/kind for kind in ('positive', 'negative')]
+    for files in [*roots, HERE/'fixtures']:
+        require(files.is_dir(), 'missing fixture directory ' + str(files))
+        paths = files.rglob('*.json') if files == HERE/'fixtures' else files.glob('*.json')
+        for path in sorted(paths):
             obj=load(path)
             validator.validate(obj)
             i=obj['id']
             require(i not in all_ids and path.name.startswith(i+'-'), 'duplicate or unbound ID '+i)
             all_ids.add(i)
+            verified[path.relative_to(ROOT).as_posix()] = obj
     rows={c['case']:c for c in cases['cases']}
     require(len(rows)==len(cases['cases'])==len(oracle) and set(rows)==set(oracle),'case set')
+    check_plan(rows, {p for p in verified if p.startswith('controls/status-freshness/fixtures/')})
     fixtures=set()
     for case,c in rows.items():
-        f=load(ROOT/c['fixture'])
+        require(c['fixture'] in verified,case+' outside validated inventory')
+        f=verified[c['fixture']]
         require(f['id']==oracle[case]['fixture_id'] and f['id'] not in fixtures,case+' link')
         fixtures.add(f['id'])
         require(f['expected']==oracle[case]['profile_expected'],case+' profile expectation')
