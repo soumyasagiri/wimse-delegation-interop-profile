@@ -1,0 +1,55 @@
+cff-version: 1.2.0
+type: software
+message: "If you reference this profile or use its conformance fixtures, please cite the IETF Internet-Draft in preferred-citation (and the companion preprint under references)."
+title: "Interoperability Profile for Cross-Runtime Agentic Delegation and Execution Provenance"
+version: "draft-ezell-wimse-delegation-interop-profile-02"
+date-released: "2026-12-30"
+repository-code: "https://github.com/webMethodMan/wimse-delegation-interop-profile"
+url: "https://datatracker.ietf.org/doc/draft-ezell-wimse-delegation-interop-profile/"
+abstract: "Cross-runtime interoperability profile, JSON schemas, and fail-closed conformance fixtures for multi-hop agentic delegation and execution provenance across MCP, A2A, and enterprise gateways."
+authors:
+  - family-names: "Ezell"
+    given-names: "Theo"
+    affiliation: "Ezell Applied Intelligence"
+    orcid: "https://orcid.org/0009-0006-4109-4033"
+  - family-names: "Sergeev"
+    given-names: "Mikhail"
+keywords:
+  - "ietf"
+  - "wimse"
+  - "agentic-delegation"
+  - "workload-identity"
+  - "interoperability"
+  - "conformance-testing"
+  - "mcp"
+  - "a2a"
+preferred-citation:
+  type: standard
+  authors:
+    - family-names: "Ezell"
+      given-names: "Theo"
+      affiliation: "Ezell Applied Intelligence"
+      orcid: "https://orcid.org/0009-0006-4109-4033"
+    - family-names: "Sergeev"
+      given-names: "Mikhail"
+  title: "Interoperability Profile for Cross-Runtime Agentic Delegation and Execution Provenance"
+  version: "draft-ezell-wimse-delegation-interop-profile-02"
+  year: 2026
+  month: 12
+  url: "https://datatracker.ietf.org/doc/draft-ezell-wimse-delegation-interop-profile/02/"
+  publisher:
+    name: "IETF"
+references:
+  - type: report
+    authors:
+      - family-names: "Ezell"
+        given-names: "Theo"
+        affiliation: "Ezell Applied Intelligence"
+        orcid: "https://orcid.org/0009-0006-4109-4033"
+    title: "Why Agentic Governance Fails at the Seam"
+    year: 2026
+    month: 12
+    doi: "10.5281/zenodo.25639373"
+    url: "https://doi.org/10.5281/zenodo.25639373"
+    publisher:
+      name: "Zenodo"
