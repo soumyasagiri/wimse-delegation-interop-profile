@@ -185,7 +185,7 @@ def build_all_fixtures() -> list[tuple[Path, dict[str, Any]]]:
         (
             "NEG-10b",
             "inflight-retry",
-            "IN_FLIGHT retry holds ambiguous",
+            "Exact retry while the original action is known to be in flight",
             "Section 3.4",
             "HOLD_AMBIGUOUS",
             409,
