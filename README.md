@@ -56,15 +56,17 @@ Free, browser-based companion utilities for `draft-ezell-wimse-delegation-intero
 
 ---
 
-## Conformance Matrix Summary (`-02` Baseline)
+## Selected conformance cases and companion controls
 
 | Case ID | Scenario | Expected Outcome | HTTP Status |
 | :--- | :--- | :--- | :--- |
 | `POS-01` | Valid attenuated delegation chain with matching `aud`, `parent_hash`, and DPoP proof | `ALLOW` | `200` |
 | `POS-02` | Fresh single-use grant transitions `IN_FLIGHT` -> `COMMITTED` once | `ALLOW` | `200` |
 | `POS-03` | Post-dispatch lost-response recovery settles via provider reconciliation | `ALLOW` (cached receipt) | `200` |
-| `POS-04` | List age `299s`, cache age `279s`, list age limit `300s` | `ALLOW` | `200` |
-| `POS-06` | Both ages `299s`, limit `300s` | `ALLOW` | `200` |
+| `POS-04` | Fresh status within the configured list age limit | `ALLOW` | `200` |
+| `POS-04d` | List age `299s`, cache age `279s`, list age limit `300s` | `ALLOW` | `200` |
+| `POS-06` | Authorized leaf action | `ALLOW` | `200` |
+| `POS-04e` | Both ages `299s`, limit `300s` | `ALLOW` | `200` |
 | `NEG-01` | Non-monotonic scope or capability widening | `DENY` (`policy`) | `403` |
 | `NEG-02` | Broken or missing `parent_hash` chain link | `DENY` (`policy`) | `403` |
 | `NEG-03` | Delegation hop count exceeds `max_depth` | `DENY` (`policy`) | `403` |
@@ -79,12 +81,13 @@ Free, browser-based companion utilities for `draft-ezell-wimse-delegation-intero
 | `NEG-10c` | Pre-dispatch worker halt reconciliation (`ABORTED` + re-auth vs. open ambiguity) | `HOLD / DENY` | `409` / `403` |
 | `NEG-11` | Confirmed revocation of root, intermediate, or refreshed leaf (`invalid_token`) | `DENY` (`policy`) | `401` |
 | `NEG-12` | Stale status at list age `301s` without a usable refresh | `FAIL-CLOSED` (`availability`) | `503` |
-| `NEG-12a` | List age `300s` at the strict limit, cache age `280s`, no usable refresh | `FAIL-CLOSED` (`availability`) | `503` |
+| `NEG-12a` | Stale list with no usable replacement | `FAIL-CLOSED` (`availability`) | `503` |
+| `NEG-12h` | List age `300s` at the strict limit, cache age `280s`, no usable refresh | `FAIL-CLOSED` (`availability`) | `503` |
 | `NEG-13` | Unenforceable aggregate constraint (`max_subtree`) at offline/stateless PEP | `FAIL-CLOSED` (`could_not_verify`) | `503` |
 
 ---
 
-For POS-04, POS-06, NEG-12 and NEG-12a, pair the envelope with the [signed status inputs and event sequence](conformance/controls/status-freshness/README.md). The aggregate fixture clock alone cannot establish status freshness. Companion controls cover supersession, restart, transfer and suspension expiry.
+For the local controls POS-04d, POS-04e, NEG-12 and NEG-12h, pair the envelope with the [signed status inputs and event sequence](conformance/controls/status-freshness/README.md). The aggregate fixture clock alone cannot establish status freshness. Companion controls cover supersession, restart, transfer and suspension expiry.
 
 ## Companion Preprint
 For the architectural rationale and gap analysis behind this repository, see *Why Agentic Governance Fails at the Seam* (DOI: [10.5281/zenodo.25639373](https://doi.org/10.5281/zenodo.25639373)).
