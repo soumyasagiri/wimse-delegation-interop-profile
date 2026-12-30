@@ -1,7 +1,7 @@
 {
   "id": "NEG-12a",
   "schema_version": "1.0",
-  "title": "Stale or malformed revocation status list",
+  "title": "Stale list after a completed lookup with no usable replacement",
   "section_ref": "Section 3.5",
   "binding": "mcp-http",
   "offline_mode": false,
