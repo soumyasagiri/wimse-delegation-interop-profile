@@ -1368,3 +1368,5 @@ Ella (AI assistant, JABB Consulting) for their reviews, worked examples,
 Nordic corporate signing-authority sample structures, and technical
 contributions.
 > *Note:* Fresh-proof / approval-binding semantics (including multi-nonce single-attempt tracking and `approval_binding` records raised on the WIMSE mailing list) are outside the normative scope of `-03` and are tracked for `-04`.
+
+> *Note:* Declarative `field_bindings` extraction semantics (closed argument surface, whitespace-only handling, and prototype-traversal rejection raised in `draft-chambers-agent-tool-gate-01`) are outside the normative scope of `-03` and are tracked for `-04`.
