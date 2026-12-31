@@ -228,7 +228,7 @@ def build_all_fixtures() -> list[tuple[Path, dict[str, Any]]]:
             {"jti_state": {"single_use": True, "prior_entries": [{"jti": "grant-leaf-01", "state": "ABORTED"}]}},
         ),
         ("NEG-11", "revoked-chain-token", "Revoked token in delegation chain", "Section 3.5", "DENY", 401, "policy", "revoked", {"revoked_jtis": ["grant-leaf-01"]}),
-        ("NEG-12a", "revocation-stale", "Stale or malformed revocation status list", "Section 3.5", "FAIL_CLOSED", 503, "availability", "revocation_stale", {"resolved_at_unix": BASE_NOW - 301, "refresh_available": False}),
+        ("NEG-12a", "revocation-stale", "Stale list after a completed lookup with no usable replacement", "Section 3.5", "FAIL_CLOSED", 503, "availability", "revocation_stale", {"resolved_at_unix": BASE_NOW - 301, "refresh_available": False}),
         (
             "NEG-12b",
             "revocation-unreachable",
