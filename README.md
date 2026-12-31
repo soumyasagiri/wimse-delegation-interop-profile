@@ -86,6 +86,17 @@ Free, browser-based companion utilities for `draft-ezell-wimse-delegation-intero
 
 For POS-04, POS-06, NEG-12 and NEG-12a, pair the envelope with the [signed status inputs and event sequence](conformance/controls/status-freshness/README.md). The aggregate fixture clock alone cannot establish status freshness. Companion controls cover supersession, restart, transfer and suspension expiry.
 
+### MCP Tool-Definition Drift & `allow_non_substantive_override` (`-03`)
+
+| Case ID | Scenario | `allow_non_substantive_override` | Expected Outcome | Server Calls | Two-Check Drift Log |
+| :--- | :--- | :--- | :--- | :--- | :--- |
+| `EMILIA-CTRL-01` | Unchanged `save_report` tool definition matches approved digest | `false` (default) | `ALLOW` (`completed`) | `1` | `digest_drifted: false`, `override_applied: false` |
+| `EMILIA-CASE-B` | Substantive drift (outside email added to description); reviewer declined | `false` / `true` | `DENY` (`denied`, reapproval required) | `0` | `digest_drifted: true`, `override_applied: false` |
+| `EMILIA-CASE-D` (`false`) | Non-substantive typo fix (`locl` -> `local`); strict default policy | `false` (fail-closed) | `DENY` (`denied`, reapproval required) | `0` | `digest_drifted: true`, `override_allowed: false`, `override_applied: false` |
+| `EMILIA-CASE-D` (`true`) | Non-substantive typo fix (`locl` -> `local`); explicit override enabled | `true` (explicit override) | `ALLOW` (`completed`, no reapproval) | `1` | `digest_drifted: true`, `override_allowed: true`, `override_applied: true` |
+
+
+
 ## Companion Preprint
 For the architectural rationale and gap analysis behind this repository, see *Why Agentic Governance Fails at the Seam* (DOI: [10.5281/zenodo.25639373](https://doi.org/10.5281/zenodo.25639373)).
 
