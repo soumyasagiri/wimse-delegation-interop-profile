@@ -886,8 +886,8 @@ the gate to initiate provider reconciliation.
 | State | Trigger (Checks 1-4 pass) | Next | Result / Error |
 | :--- | :--- | :--- | :--- |
 | *(none)* | First valid fresh `jti` | `IN_FLIGHT` | Dispatch once (CAS) |
-| `IN_FLIGHT` | Same `request_id` + fp | `IN_FLIGHT` | 409 `operation_in_flight` |
-| `IN_FLIGHT` | New `request_id` or `jti` | `IN_FLIGHT` | 409 `action_in_flight` |
+| `IN_FLIGHT` | Known active, exact retry | `IN_FLIGHT` | 409 `operation_in_flight` |
+| `IN_FLIGHT` | Known active, fresh grant | `IN_FLIGHT` | 409 `action_in_flight` |
 | `IN_FLIGHT` | Provider confirms exec | `COMMITTED` | Save receipt digest |
 | `IN_FLIGHT` | Provider confirms none | `ABORTED` | 403 `reauth_required` |
 | `IN_FLIGHT` | Reconcile unavailable | `IN_FLIGHT` | 503 + `Retry-After` |
@@ -895,6 +895,23 @@ the gate to initiate provider reconciliation.
 | `COMMITTED` | New `jti` or bad recovery | `COMMITTED` | 403 `grant_replayed` |
 | `ABORTED` | Replay same `jti` | `ABORTED` | 403 `reauth_required` |
 | `ABORTED` | Fresh `jti` + `request_id` | `IN_FLIGHT` | Dispatch once |
+
+For an action known to be in flight, apply the two retry rows
+only after Checks 1-4 in Section 3.4.1 pass. Compare the
+submission with the active reservation for `(sub, action_id)`
+under the same holder (`cnf.jkt`) and `op_fingerprint`:
+
+* An exact retry presents the original grant `jti` and the
+  original `request_id`. Return HTTP 409 (`operation_in_flight`).
+* A fresh grant `jti` selects HTTP 409 (`action_in_flight`)
+  even when the `request_id` is unchanged. An unused request
+  key with a fresh grant gives the same result.
+
+In either case the PEP MUST preserve the original reservation
+and MUST NOT dispatch the action again. A retry with the
+original grant and a changed `request_id` fails the earlier
+grant-redemption check. The identifier compared here is
+the grant's `jti`. Apply Section 3.3 to each submission's proof.
 
 **Unambiguous Retry Boundary (`409` vs. `503`):** Implementations MUST
 return **HTTP 409 Conflict** when the gate **knows** the action is
@@ -1107,10 +1124,11 @@ zero-arrival assertions on denied requests, the harness MUST identify
 | `NEG-09c` | Future `nbf` | DENY | `token_not_yet_valid` | 401 |
 | `NEG-09d` | Child pre-dates parent | DENY | `validity_widened` | 403 |
 | `NEG-10a` | Replay `COMMITTED` `jti` | DENY | `grant_replayed` | 403 |
-| `NEG-10b` | `IN_FLIGHT` retry | HOLD | `operation_in_flight` | 409 |
+| `NEG-10b` | Active, exact retry | HOLD | `operation_in_flight` | 409 |
 | `NEG-10c` | Unknown pre-dispatch | FAIL | `reconciliation_unavailable` | 503 |
-| `NEG-10d` | Changed fingerprint | DENY | `action_conflict` | 409 |
+| `NEG-10d` | Same action, fresh grant, unused key, changed fingerprint | DENY | `action_conflict` | 409 |
 | `NEG-10e` | Confirmed `ABORTED` | DENY | `reauth_required` | 403 |
+| `NEG-10f` | Active, fresh grant, same key | HOLD | `action_in_flight` | 409 |
 | `NEG-11` | Revoked token in chain | DENY | `revoked` | 401 |
 | `NEG-12a` | Stale, lookup completed, no replacement | FAIL | `revocation_stale` | 503 |
 | `NEG-12b` | Stale + unreachable | FAIL | `revocation_unreachable` | 503 |
