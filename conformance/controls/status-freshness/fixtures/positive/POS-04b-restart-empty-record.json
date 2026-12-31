@@ -94,5 +94,6 @@
     "downstream_invocations": 1,
     "www_authenticate_contains": null,
     "disclose_revoked_hop": false
-  }
+  },
+  "schema_version": "1.0"
 }

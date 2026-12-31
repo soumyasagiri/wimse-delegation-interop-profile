@@ -1,6 +1,15 @@
 # Status freshness and ordering
 
-This proposed control pairs a schema-valid request fixture with an event stream and signed lists. Four request files live under the ordinary fixture tree. The ten other envelopes live here under `fixtures/`. The profile schema is unchanged. Treat IDs with added suffixes as provisional and local to this profile. In particular `NEG-11s` is a suspension control. Grant and proof identifiers are opaque.
+This proposed control pairs a schema-valid request fixture with an event stream and signed lists. All 14 companion envelopes live here under `fixtures/`. Use the event case name and the exact path in `inputs.json`. Local IDs may differ from historical IDs inside opaque signed data. The profile schema is unchanged. Treat IDs with added suffixes as provisional and local to this profile. In particular `NEG-11s` is a suspension control. Grant and proof identifiers are opaque.
+
+## Locating the timing examples
+
+AGE299 (POS-04d) reproduces the 299-second POS-04 example.
+AGE300 (NEG-12h) tests the adjacent 300-second boundary.
+AGE301 uses NEG-12, SAME299 uses POS-04e and R01 uses NEG-12i.
+Local envelope names never replace identifiers in the signed material.
+The positive examples describe expected behavior. A placeholder
+digest cannot establish that a receiver actually saw a request.
 
 ## Replay offline
 
@@ -8,12 +17,13 @@ From the repository root, use Python 3.12 with `cryptography` and `jsonschema`. 
 
 ```sh
 python3 conformance/scripts/validate_fixtures.py
+python3 -B conformance/controls/status-freshness/check.py
 python3 -B conformance/controls/status-freshness/replay.py > run.json
 python3 -B conformance/controls/status-freshness/check.py run.json
 python3 -B conformance/controls/status-freshness/appendix.py > appendix.json
 ```
 
-Run the first command to check the ordinary fixtures only. The third command additionally checks all companion envelopes, unique IDs, paths, static expectations and replay results. The fourth evaluates only the two final-row variants of the 22 December ASOR working text, Appendix B.1. It removes the configured age cap in memory at the status layer. That option cannot be represented in the unchanged HTTP fixture schema, which requires an integer maximum. No HTTP verdict is graded in this run.
+Run the first command to check the ordinary fixtures only. The second checks the inventory and expectations before replay. The fourth compares the replay with those expectations. The fifth evaluates only the two final-row variants of the 22 December ASOR working text, Appendix B.1. It removes the configured age cap in memory at the status layer. That option cannot be represented in the unchanged HTTP fixture schema, which requires an integer maximum. No HTTP verdict is graded in this run.
 
 ## Inputs and isolation
 
@@ -44,6 +54,6 @@ HTTP response headers, Problem Details, effect counts, receiver arrivals and abs
 
 ## Scope of the HTTP fixtures
 
-The four ordinary status fixtures use one grant with an explicit status reference and a synthetic read operation. Their receiver observation fields retain the suite's expected direct and retry coverage, with the example deadline set to 60 seconds after each decision. The all-zero digest is a fixture placeholder. A live test must supply its own observation window, coverage evidence and actual log digest. The offline run cannot assert receiver coverage. For successful requests check the expected arrival count separately.
+The four age controls AGE299, AGE300, AGE301 and SAME299 use one grant with an explicit status reference and a synthetic read operation. For AGE300 and AGE301 the expected decision remains a refusal with zero invocations. The offline record has no receiver log. Keep the required paths, mark coverage incomplete and record unverified. For AGE299 and SAME299 the example deadline and the all-zero digest describe a test target only. A live test must supply its own observation window, coverage evidence and actual log digest. The offline run cannot assert receiver coverage. For successful requests check the expected arrival count separately.
 
 The profile retains its nonnegative list-age floor when a maximum age is configured. The trials use zero clock tolerance. They exercise one status-bearing hop. A mixed chain's HTTP priority, timeouts, equal-issuance conflicts and the separate question of obtaining the same bytes again after losing history are outside this set. The static fixture validation workflow alone does not execute these controls.

@@ -1,6 +1,6 @@
 {
   "AGE299": {
-    "fixture_id": "POS-04",
+    "fixture_id": "POS-04d",
     "step7": "pass",
     "diagnostic": "VALID",
     "retrieval_attempts": 0,
@@ -33,7 +33,7 @@
     }
   },
   "AGE300": {
-    "fixture_id": "NEG-12a",
+    "fixture_id": "NEG-12h",
     "step7": "status_unknown",
     "diagnostic": "age",
     "retrieval_attempts": 1,
@@ -49,20 +49,20 @@
       "disclose_revoked_hop": false,
       "problem_type": "urn:ietf:params:wimse:error:revocation-stale",
       "receiver_observation": {
-        "observed_paths": [
-          "direct",
-          "retry"
-        ],
         "required_paths": [
           "direct",
           "retry"
         ],
-        "expected_assertion_status": "supported",
+        "observed_paths": [],
         "protected_receiver_id": "https://mcp.example.org/tools/invoke",
-        "coverage_complete": true,
+        "coverage_complete": false,
         "non_wimse_source": false,
-        "observation_deadline_unix": 1765584040,
-        "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        "expected_assertion_status": "unverified",
+        "unsuppliable_fields": [
+          "receiver_arrival_log",
+          "observation_deadline_unix",
+          "arrival_log_digest"
+        ]
       }
     }
   },
@@ -83,25 +83,25 @@
       "disclose_revoked_hop": false,
       "problem_type": "urn:ietf:params:wimse:error:revocation-stale",
       "receiver_observation": {
-        "observed_paths": [
-          "direct",
-          "retry"
-        ],
         "required_paths": [
           "direct",
           "retry"
         ],
-        "expected_assertion_status": "supported",
+        "observed_paths": [],
         "protected_receiver_id": "https://mcp.example.org/tools/invoke",
-        "coverage_complete": true,
+        "coverage_complete": false,
         "non_wimse_source": false,
-        "observation_deadline_unix": 1765584041,
-        "arrival_log_digest": "sha256:0000000000000000000000000000000000000000000000000000000000000000"
+        "expected_assertion_status": "unverified",
+        "unsuppliable_fields": [
+          "receiver_arrival_log",
+          "observation_deadline_unix",
+          "arrival_log_digest"
+        ]
       }
     }
   },
   "SAME299": {
-    "fixture_id": "POS-06",
+    "fixture_id": "POS-04e",
     "step7": "pass",
     "diagnostic": "VALID",
     "retrieval_attempts": 0,
@@ -134,7 +134,7 @@
     }
   },
   "R01": {
-    "fixture_id": "NEG-12b",
+    "fixture_id": "NEG-12i",
     "step7": "status_unknown",
     "diagnostic": "superseded",
     "retrieval_attempts": 1,

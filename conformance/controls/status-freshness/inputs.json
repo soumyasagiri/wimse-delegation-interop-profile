@@ -28,7 +28,7 @@
   "cases": [
     {
       "case": "AGE299",
-      "fixture": "fixtures/positive/POS-04-strict-list-age-299s.json",
+      "fixture": "controls/status-freshness/fixtures/positive/POS-04d-strict-list-age-299s.json",
       "events": [
         {
           "at": 100,
@@ -49,7 +49,7 @@
     },
     {
       "case": "AGE300",
-      "fixture": "fixtures/negative/NEG-12a-exact-list-age-300s.json",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12h-exact-list-age-300s.json",
       "events": [
         {
           "at": 100,
@@ -70,7 +70,7 @@
     },
     {
       "case": "AGE301",
-      "fixture": "fixtures/negative/NEG-12-stale-status-301s.json",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12-stale-status-301s.json",
       "events": [
         {
           "at": 100,
@@ -91,7 +91,7 @@
     },
     {
       "case": "SAME299",
-      "fixture": "fixtures/positive/POS-06-coincident-clocks-299s.json",
+      "fixture": "controls/status-freshness/fixtures/positive/POS-04e-coincident-clocks-299s.json",
       "events": [
         {
           "at": 80,
@@ -112,7 +112,7 @@
     },
     {
       "case": "R01",
-      "fixture": "controls/status-freshness/fixtures/negative/NEG-12b-discard-retained.json",
+      "fixture": "controls/status-freshness/fixtures/negative/NEG-12i-discard-retained.json",
       "events": [
         {
           "at": 110,
